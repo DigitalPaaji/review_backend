@@ -10,6 +10,7 @@ import FormdataLeads from "../models/formSendSchema";
 import { deleteImage } from "../helper/deleteImage";
 import mongoose from "mongoose";
 import { emailQueue } from "../queues/email.queue";
+import ExcelJS from "exceljs";
 
 export const SendOtpFormAdmin = async (
   req: Request,
@@ -1158,3 +1159,131 @@ export const getAllData = async (
     next(error);
   }
 };
+
+
+
+export const GetXlData  = async( req: Request,res: Response,next: NextFunction,)=>{
+  try {
+      const FormPageId = req.params.id;
+    const user = req.form as any;
+    const userId = user?._id;
+
+    const formpage = await FormPage.findOne({
+      _id: FormPageId,
+      createdBy: userId,
+    });
+
+    if (!formpage) {
+      return res.status(404).json({
+        success: false,
+        message: "Form not found",
+      });
+    }
+
+    const allLeads = await FormdataLeads.find({
+      formId: formpage._id,
+      userId,
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const workbook = new ExcelJS.Workbook();
+
+    const worksheet = workbook.addWorksheet("Form Leads");
+
+    // Get all dynamic submission field names
+    const dynamicFields = new Set<string>();
+
+    allLeads.forEach((lead: any) => {
+      Object.keys(lead.submissionData || {}).forEach((key) => {
+        dynamicFields.add(key);
+      });
+    });
+
+    // Excel columns
+    const columns = [
+      { header: "S.No", key: "sno", width: 10 },
+      { header: "Lead ID", key: "leadId", width: 28 },
+      ...Array.from(dynamicFields).map((field) => ({
+        header: field,
+        key: field,
+        width: 25,
+      })),
+      { header: "Status", key: "status", width: 15 },
+      { header: "IP Address", key: "ipAddress", width: 20 },
+      { header: "User Agent", key: "userAgent", width: 40 },
+      { header: "Created At", key: "createdAt", width: 25 },
+      { header: "Updated At", key: "updatedAt", width: 25 },
+    ];
+
+    worksheet.columns = columns;
+
+    // Add lead data
+    allLeads.forEach((lead: any, index: number) => {
+      const row: any = {
+        sno: index + 1,
+        leadId: lead._id.toString(),
+        status: lead.status,
+        ipAddress: lead.ipAddress || "",
+        userAgent: lead.userAgent || "",
+        createdAt: lead.createdAt
+          ? new Date(lead.createdAt).toLocaleString()
+          : "",
+        updatedAt: lead.updatedAt
+          ? new Date(lead.updatedAt).toLocaleString()
+          : "",
+      };
+
+      Object.entries(lead.submissionData || {}).forEach(
+        ([key, value]) => {
+          row[key] =
+            value === null || value === undefined
+              ? ""
+              : typeof value === "object"
+                ? JSON.stringify(value)
+                : value;
+        }
+      );
+
+      worksheet.addRow(row);
+    });
+
+    
+    worksheet.getRow(1).font = {
+      bold: true,
+      color: { argb: "FFFFFFFF" },
+    };
+
+    worksheet.getRow(1).fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF2563EB" },
+    };
+
+    worksheet.views = [{ state: "frozen", ySplit: 1 }];
+
+    // Download response
+    const fileName = `${formpage._id}_leads.xlsx`;
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${fileName}"`
+    );
+
+    await workbook.xlsx.write(res);
+
+    res.end();
+
+
+
+  } catch (error) {
+      next(error);
+  }
+}
+
+
