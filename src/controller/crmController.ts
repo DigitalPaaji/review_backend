@@ -320,6 +320,20 @@ export const getAllFormUser = async (
   }
 };
 
+export const deleteFormUser= async(  req: Request,res: Response,next: NextFunction)=>{
+try {
+  const userId = req.params.id;
+  const formUser = await FormAdmin.findByIdAndDelete(userId)
+   if(!formUser){
+    return res.status(401).json({success:false,message:"User not find"})
+  }
+  return res.status(200).json({success:true,message:"User Deleted"})
+} catch (error) {
+  next(error)
+}
+}
+
+
 export const loginAdminUser =async(req:Request,res:Response,next:NextFunction)=>{
 try {
   

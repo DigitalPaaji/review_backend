@@ -1,6 +1,6 @@
 import express from "express";
 import { verifyAdmin } from "../middleware/VerifyAgencyAdmin";
-import { CreateLeadRate, createPackage, deleteClient, deleteLeadRate, DeletePackage, deleteReview, getAdminUser, getAllClient, getAllFormUser, getAllLeadRate, getAllpackage, getAllUser, getReviews, loginAdminUser, toggleClient, upDateLeadRate, updatePackage, updatePackageStatus, updatFormUser } from "../controller/crmController";
+import { CreateLeadRate, createPackage, deleteClient, deleteFormUser, deleteLeadRate, DeletePackage, deleteReview, getAdminUser, getAllClient, getAllFormUser, getAllLeadRate, getAllpackage, getAllUser, getReviews, loginAdminUser, toggleClient, upDateLeadRate, updatePackage, updatePackageStatus, updatFormUser } from "../controller/crmController";
 
 const routes = express.Router()
 
@@ -19,6 +19,7 @@ routes.get("/user/get",verifyAdmin,getAllUser)
 
 
 routes.get("/form-user/get",verifyAdmin,getAllFormUser)
+routes.delete("/form-user/delete/:id",verifyAdmin,deleteFormUser)
 routes.get("/form-user/get/:id",verifyAdmin,loginAdminUser)
 routes.get("/form-user/getsingle/:id",verifyAdmin,getAdminUser)
 routes.put("/form-user/update/:id",verifyAdmin,updatFormUser)
