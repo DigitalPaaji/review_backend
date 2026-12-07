@@ -11,7 +11,7 @@ try {
     throw new Error("Token not Found")
   }
 
-   const formAdmin = await FormAdmin.findOne({_id:decode.id,active:true}).populate("formPage","title")
+   const formAdmin = await FormAdmin.findOne({_id:decode.id,active:true}).populate("formPage","title").populate("selectPackage")
 
 if(!formAdmin){
  throw new Error("Admin not Found")

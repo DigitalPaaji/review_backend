@@ -19,11 +19,12 @@ export interface IFormAdmin {
   name: string;
   password: string;
   active: boolean;
-  formpageLimit: number;
   status: FormAdminStatus;
   formPage: Types.ObjectId[];
+  selectPackage: Types.ObjectId;
   createdAt?: Date;
   updatedAt?: Date;
+  expiredDate: Date;
   wallet_amount:Number;
   sendLead:string;
 }
@@ -63,12 +64,6 @@ const formAdminSchema = new Schema<IFormAdmin>(
       default: true,
     },
 
-    formpageLimit: {
-      type: Number,
-      default: 1,
-      min: 0,
-    },
-
     status: {
       type: String,
       enum: ["PENDING", "APPROVED", "REJECTED", "SUSPENDED"],
@@ -82,31 +77,29 @@ const formAdminSchema = new Schema<IFormAdmin>(
       },
     ],
   
-   wallet_amount:{
-   type:Number,
-   default:0
+    wallet_amount:{
+       type:Number,
+        default:0
     },
+
+
     sendLead:{
       type:String,
       enum:["null","email","whatsapp","SMS"],
       default:"null"
-    }
+    },
     
 
-
-
-
-
-
-
-
-  //  package:{
-  //   ptype:{
-  //     type:mongoose.Schema.Types.ObjectId,
-  //     ref:"FormPackage"
-  //   },
-  //   p_validity
-  //  }
+   
+     
+    selectPackage:{
+      type:mongoose.Types.ObjectId,
+      ref:"FormPackage"
+    },
+    expiredDate:{
+      type:Date,
+      required:true
+    } 
 
 
   },

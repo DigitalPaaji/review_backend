@@ -11,6 +11,8 @@ import { deleteImage } from "../helper/deleteImage";
 import mongoose from "mongoose";
 import { emailQueue } from "../queues/email.queue";
 import ExcelJS from "exceljs";
+import FormPackage from "../models/packageForm";
+import { Admin } from "openai/resources";
 
 export const SendOtpFormAdmin = async (
   req: Request,
@@ -157,7 +159,18 @@ export const verifyOtpFormAdmin = async (
 
     const hashPassword = await bcrypt.hash(password, 10);
 
-    await FormAdmin.create({ name, phone, password: hashPassword });
+    const defaulePackage = await FormPackage.findOne({ defaultPackage: true });
+
+    const expiredDate = new Date();
+    expiredDate.setMonth(expiredDate.getMonth() + 2);
+
+    await FormAdmin.create({
+      name,
+      phone,
+      password: hashPassword,
+      selectPackage: defaulePackage._id,
+      expiredDate,
+    });
 
     await redisClient.del(cacheKey);
     return res.status(201).json({
@@ -273,17 +286,17 @@ export const createForm = async (
   next: NextFunction,
 ) => {
   const files = req.files as {
-  logo?: Express.Multer.File[];
-  banner?: Express.Multer.File[];
-};
+    logo?: Express.Multer.File[];
+    banner?: Express.Multer.File[];
+  };
 
-const imagepath = files.banner?.[0]?.filename
-  ? `/uploads/${files.banner[0].filename}`
-  : null;
+  const imagepath = files.banner?.[0]?.filename
+    ? `/uploads/${files.banner[0].filename}`
+    : null;
 
-const logopath = files.logo?.[0]?.filename
-  ? `/uploads/${files.logo[0].filename}`
-  : null;
+  const logopath = files.logo?.[0]?.filename
+    ? `/uploads/${files.logo[0].filename}`
+    : null;
   try {
     const user = req.form as any;
 
@@ -349,15 +362,15 @@ const logopath = files.logo?.[0]?.filename
     }
 
     // Check form page limit
-    if (formAdmin.formpageLimit <= formAdmin.formPage.length) {
-      if (imagepath) deleteImage(imagepath);
-      if (logopath) deleteImage(logopath);
+    // if (formAdmin.formpageLimit <= formAdmin.formPage.length) {
+    //   if (imagepath) deleteImage(imagepath);
+    //   if (logopath) deleteImage(logopath);
 
-      return res.status(403).json({
-        success: false,
-        message: "Form page limit full",
-      });
-    }
+    //   return res.status(403).json({
+    //     success: false,
+    //     message: "Form page limit full",
+    //   });
+    // }
 
     // Generate unique slug
     const slug = `${title
@@ -366,19 +379,19 @@ const logopath = files.logo?.[0]?.filename
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")}-${Date.now()}`;
 
-     console.log(formcolors)
-     console.log(consents)
+    console.log(formcolors);
+    console.log(consents);
     const formCreateData = await FormPage.create({
       title: title.trim(),
       slug,
       description,
       leadEmail,
       bannerImage: imagepath,
-      logo:logopath,
+      logo: logopath,
       status: status || "draft",
       createdBy: formAdmin._id,
-      formcolors:JSON.parse(formcolors),
-      consents:JSON.parse(consents),
+      formcolors: JSON.parse(formcolors),
+      consents: JSON.parse(consents),
       fields,
     });
 
@@ -432,18 +445,18 @@ export const updateForm = async (
   res: Response,
   next: NextFunction,
 ) => {
-   const files = req.files as {
-  logo?: Express.Multer.File[];
-  banner?: Express.Multer.File[];
-};
+  const files = req.files as {
+    logo?: Express.Multer.File[];
+    banner?: Express.Multer.File[];
+  };
 
-const newImagePath = files.banner?.[0]?.filename
-  ? `/uploads/${files.banner[0].filename}`
-  : null;
+  const newImagePath = files.banner?.[0]?.filename
+    ? `/uploads/${files.banner[0].filename}`
+    : null;
 
-const logopath = files.logo?.[0]?.filename
-  ? `/uploads/${files.logo[0].filename}`
-  : null;
+  const logopath = files.logo?.[0]?.filename
+    ? `/uploads/${files.logo[0].filename}`
+    : null;
 
   try {
     const formId = req.params.id;
@@ -457,7 +470,7 @@ const logopath = files.logo?.[0]?.filename
       status,
       removeBanner,
       formcolors,
-      consents
+      consents,
     } = req.body;
 
     // Validate title
@@ -516,24 +529,22 @@ const logopath = files.logo?.[0]?.filename
 
     const oldImagePath = formPage.bannerImage;
 
-   
     formPage.title = title.trim();
     formPage.description = description || "";
     formPage.fields = fields;
     formPage.leadEmail = leadEmail;
     formPage.status = status || "draft";
-     formPage.formcolors= JSON.parse(formcolors),
-      formPage.consents= JSON.parse(consents)
+    ((formPage.formcolors = JSON.parse(formcolors)),
+      (formPage.consents = JSON.parse(consents)));
     // Banner handling
-    if(logopath){
-     formPage.logo && await deleteImage(formPage.logo)
-      formPage.logo= logopath
+    if (logopath) {
+      formPage.logo && (await deleteImage(formPage.logo));
+      formPage.logo = logopath;
     }
     if (newImagePath) {
       // New image uploaded: replace old image
       formPage.bannerImage = newImagePath;
-    }
-     else if (removeBanner === "true" || removeBanner === true) {
+    } else if (removeBanner === "true" || removeBanner === true) {
       // User requested banner removal
       formPage.bannerImage = null;
     }
@@ -591,14 +602,11 @@ export const getAllForm = async (
   }
 };
 
-
-
-
-
-
-
-
-export const deleteForm = async (req: Request,res: Response,next: NextFunction) => {
+export const deleteForm = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const formId = req.params.id;
     const user = req.form as any;
@@ -767,10 +775,6 @@ export const SubmitedForm = async (
       key.toLowerCase().includes("email"),
     )?.[1];
 
-
-
-
-
     await FormdataLeads.create({
       formId: formPage._id,
       userId: formPage.createdBy,
@@ -780,27 +784,22 @@ export const SubmitedForm = async (
     });
 
     if (email) {
-      
       await emailQueue.add("send-email", {
         to: email as string,
-        submissionData:null
+        submissionData: null,
       });
     }
 
-if(formPage.leadEmail){
-
-
-  await emailQueue.add("send-email-to-client", {
-        to: formPage.leadEmail  as string,
-        submissionData: JSON.stringify(submissionData)
+    if (formPage.leadEmail) {
+      await emailQueue.add("send-email-to-client", {
+        to: formPage.leadEmail as string,
+        submissionData: JSON.stringify(submissionData),
       });
-}
+    }
 
-  formPage.submitCount++
+    formPage.submitCount++;
 
-
-  await formPage.save()
-
+    await formPage.save();
 
     return res.status(201).json({ success: true, message: "Form Submited" });
   } catch (error) {
@@ -1160,11 +1159,13 @@ export const getAllData = async (
   }
 };
 
-
-
-export const GetXlData  = async( req: Request,res: Response,next: NextFunction,)=>{
+export const GetXlData = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
-      const FormPageId = req.params.id;
+    const FormPageId = req.params.id;
     const user = req.form as any;
     const userId = user?._id;
 
@@ -1234,21 +1235,18 @@ export const GetXlData  = async( req: Request,res: Response,next: NextFunction,)
           : "",
       };
 
-      Object.entries(lead.submissionData || {}).forEach(
-        ([key, value]) => {
-          row[key] =
-            value === null || value === undefined
-              ? ""
-              : typeof value === "object"
-                ? JSON.stringify(value)
-                : value;
-        }
-      );
+      Object.entries(lead.submissionData || {}).forEach(([key, value]) => {
+        row[key] =
+          value === null || value === undefined
+            ? ""
+            : typeof value === "object"
+              ? JSON.stringify(value)
+              : value;
+      });
 
       worksheet.addRow(row);
     });
 
-    
     worksheet.getRow(1).font = {
       bold: true,
       color: { argb: "FFFFFFFF" },
@@ -1267,23 +1265,127 @@ export const GetXlData  = async( req: Request,res: Response,next: NextFunction,)
 
     res.setHeader(
       "Content-Type",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     );
 
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="${fileName}"`
-    );
+    res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
 
     await workbook.xlsx.write(res);
 
     res.end();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPackages = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const packages = await FormPackage.find({ defaultPackage: false });
+    return res.status(200).json({ success: true, packages });
+  } catch (error) {
+    next(error);
+  }
+};
 
 
+
+
+
+
+export const PurchagePackage = async (req: Request,res: Response,next: NextFunction,) => {
+  try {
+    const { packageId, months } = req.body;
+    const user = req.form as any;
+
+    // Validate months
+    const monthCount = Number(months);
+
+    if (!packageId || !Number.isInteger(monthCount) || monthCount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid package or months",
+      });
+    }
+
+    const formAdmin = await FormAdmin.findById(user._id);
+
+    if (!formAdmin) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const getPackage = await FormPackage.findById(packageId);
+
+    if (!getPackage || !getPackage.active) {
+      return res.status(404).json({
+        success: false,
+        message: "Package not found or inactive",
+      });
+    }
+
+    // Calculate total amount
+    const fullAmount = monthCount * Number(getPackage.price);
+
+    if (Number(formAdmin.wallet_amount) < fullAmount) {
+      return res.status(400).json({
+        success: false,
+        message: "Insufficient wallet balance",
+      });
+    }
+
+  
+    const isSamePackage =
+      formAdmin.selectPackage?.toString() === getPackage._id.toString();
+
+ 
+
+    const today = new Date();
+     const currentExpiry = formAdmin.expiredDate ? new Date(formAdmin.expiredDate) : today;
+
+    const startDate = isSamePackage && currentExpiry > today ? currentExpiry : today;
+
+    
+    const expiredDate = new Date(startDate);
+    const originalDay = expiredDate.getDate();
+
+    expiredDate.setDate(1);
+    expiredDate.setMonth(expiredDate.getMonth() + monthCount);
+
+ 
+
+    const lastDayOfMonth = new Date(
+      expiredDate.getFullYear(),
+      expiredDate.getMonth() + 1,
+      0
+    ).getDate();
+
+    expiredDate.setDate(Math.min(originalDay, lastDayOfMonth));
+
+    
+    formAdmin.wallet_amount =
+      Number(formAdmin.wallet_amount) - fullAmount;
+
+    formAdmin.selectPackage = getPackage._id;
+    formAdmin.expiredDate = expiredDate;
+
+    await formAdmin.save();
+
+    return res.status(200).json({
+      success: true,
+      message: isSamePackage
+        ? "Package renewed successfully"
+        : "Package purchased successfully",
+     formAdmin
+    });
 
   } catch (error) {
-      next(error);
+    next(error);
   }
-}
-
+};
 

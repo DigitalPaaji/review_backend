@@ -1,5 +1,5 @@
 import express from "express";
-import { createForm, deleteForm, getAllData, getAllForm, GetDashboardData, getFormLeads, getMyForm, GetXlData, loginFormAdmin, logout, SendOtpFormAdmin, updateForm, verifyForm_Admin, verifyOtpFormAdmin } from "../controller/formAdminController";
+import { createForm, deleteForm, getAllData, getAllForm, GetDashboardData, getFormLeads, getMyForm, getPackages, GetXlData, loginFormAdmin, logout, PurchagePackage, SendOtpFormAdmin, updateForm, verifyForm_Admin, verifyOtpFormAdmin } from "../controller/formAdminController";
 import { VerifyFormAdmin } from "../middleware/verifyFormAdmin";
 import { upload } from "../helper/UploadMulterImages";
 import { getbyToken } from "../controller/crmController";
@@ -18,6 +18,8 @@ routes.delete("/delete/:id",VerifyFormAdmin,deleteForm)
 routes.get("/leads/:id",VerifyFormAdmin,getFormLeads)
 routes.get("/export/:id",VerifyFormAdmin,GetXlData)
 
+routes.get("/getpackages",VerifyFormAdmin,getPackages)
+routes.post("/purchasepackage",VerifyFormAdmin,PurchagePackage)
 routes.get("/dashboard",VerifyFormAdmin,GetDashboardData)
 routes.get("/getfull-data",VerifyFormAdmin,getAllData)
 routes.put("/getbytoken",getbyToken)

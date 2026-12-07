@@ -545,7 +545,7 @@ if(!client){
 export const createPackage =async(req:Request,res:Response,next:NextFunction)=>{
   try {
 
-    const {title ,formLimit,fields,price,description} = req.body
+    const {title ,formLimit,fields,price,description,defaultPackage} = req.body
    if(!title.trim() || !formLimit || !fields){
     return res.status(401).json({success:false,message:"Title ,Form Limit ,Fields limit and price are required"})
    }
@@ -554,10 +554,15 @@ export const createPackage =async(req:Request,res:Response,next:NextFunction)=>{
 
        const allReadyPackage = await FormPackage.findOne({title:title.trim()})  
          if(allReadyPackage){
-             return res.status(200).json({success:true,message:"Title Allready exist"})
-         }
-        const packageform = await FormPackage.create({title ,formLimit,fields,price,description})
-       return res.status(201).json({success:true,message:"Package Created",package:packageform})
+             return res.status(200).json({success:true,message:"Title Allready exist"})}
+   if(defaultPackage){
+    await FormPackage.updateMany({},{ $set: { defaultPackage: false } });
+   }
+
+ 
+    const packageform = await FormPackage.create({title ,formLimit,fields,price,description,defaultPackage: defaultPackage==true ? true : false})
+
+    return res.status(201).json({success:true,message:"Package Created",package:packageform})
 
   } catch (error) {
     next(error)
@@ -620,7 +625,7 @@ try {
 export const updatePackage = async(req:Request,res:Response,next:NextFunction)=>{
 try {
   const packageID = req.params.id;
-  const {title,formLimit,fields,price,description} = req.body;
+  const {title,formLimit,fields,price,description,defaultPackage} = req.body;
     if(!title.trim() || !formLimit || !fields ){
     return res.status(401).json({success:false,message:"Title ,Form Limit ,Fields limit and price are required"})
    }
@@ -628,6 +633,12 @@ try {
 
  if(!getPackage){
   return res.status(401).json({success:false,message:"Package not found"})
+ }
+ if(defaultPackage){
+  if(!getPackage.defaultPackage){
+     await FormPackage.updateMany({},{ $set: { defaultPackage: false } });
+  }
+  getPackage.defaultPackage=true
  }
 
  getPackage.title = title

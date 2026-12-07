@@ -15,6 +15,10 @@ const packageSchema = new Schema({
       min: [1, "Form limit must be at least 1"],
       default: 1,
     },
+    defaultPackage:{
+      type:Boolean,
+      default:false,
+    },
  
        fields: {
       type: Number,
