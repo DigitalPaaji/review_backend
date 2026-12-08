@@ -4,9 +4,14 @@ import Client from "../models/clientModel";
 
 export const VerifyClient = async(req:Request,res:Response,next:NextFunction)=>{
 try {
- const token = req.cookies.client_token
- console.log(process.env.JWT_SECRET,"jwt")
-  console.log("Cookies:", req.cookies);
+  console.log("VerifyClient middleware called");
+
+    console.log("Cookies:", req.cookies);
+
+    const token = req.cookies?.client_token;
+
+    console.log("Token:", token);
+    
    const decode = await JWT.verify(token,process.env.JWT_SECRET!) as any
     console.log(decode,"decode")
   if(!decode || !decode?.id){

@@ -16,15 +16,12 @@ import reviewAuth from "./routes/reviewAuth"
 import userRoutes from "./routes/userRoutes"
 import formpageAuthRoute from "./routes/formpageAuthRoute"
 import formPageUserRoute from "./routes/formPageUserRoute"
-
-
-
 import crmRoutes from "./routes/crmRoutes"
 
 
 
-
 const app = express()
+app.use(cookieParser())
 const allowedOrigins = [
   ...(process.env.FRONTEND_URL?.split(",") || []),
   "app://-",
@@ -50,7 +47,6 @@ app.use(cors({
     allowedHeaders: ["Content-Type", "Authorization"],
 
   })) 
-    app.use(cookieParser())
 
 
     app.use(express.json());
