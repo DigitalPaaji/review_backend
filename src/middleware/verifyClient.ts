@@ -5,7 +5,9 @@ import Client from "../models/clientModel";
 export const VerifyClient = async(req:Request,res:Response,next:NextFunction)=>{
 try {
  const token = req.cookies.client_token
+ console.log(process.env.JWT_SECRET,"jwt")
    const decode =  JWT.verify(token,process.env.JWT_SECRET!) as any
+    console.log(decode,"decode")
   if(!decode || !decode?.id){
     throw new Error("Token not Found")
   }
@@ -19,9 +21,9 @@ if(!client){
     
     next()
 
-//  return res.status(200).json({data:client})
+
 } catch (error) {
-    
+
     return res.status(500).json({
         success:false,message:"Invalid",error
     })
