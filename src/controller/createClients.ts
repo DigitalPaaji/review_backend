@@ -188,7 +188,7 @@ const {name,phone,password,businessName,otp} = req.body;
   const hashPassword  = await bcrypt.hash(password,10)
 
 const expiryDate = new Date();
-expiryDate.setDate(expiryDate.getDate() + 365);
+expiryDate.setDate(expiryDate.getDate() + 60);
 
 await Client.create({name,
     phone,password:hashPassword,businessName,expiryDate
@@ -378,7 +378,7 @@ export const getDashboadData = async (
         message: "Client not found",
       });
     }
-console.log(client)
+
     const reviews = (client.reviews as unknown as IReview[])
       .filter((review : IReview) => review?.createdAt && !Number.isNaN(new Date(review.createdAt).getTime()))
       .sort(

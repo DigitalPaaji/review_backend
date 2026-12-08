@@ -22,8 +22,9 @@ if(!formAdmin){
 
 //  return res.status(200).json({data:client})
 } catch (error) {
+  
     return res.status(500).json({
-        success:false,message:"Invalid"
+        success:false,message:"Invalid",error
     })
 }
 }
