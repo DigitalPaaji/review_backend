@@ -13,6 +13,8 @@ import { emailQueue } from "../queues/email.queue";
 import ExcelJS from "exceljs";
 import FormPackage from "../models/packageForm";
 import { Admin } from "openai/resources";
+import axios from "axios";
+import "dotenv/config";
 
 export const SendOtpFormAdmin = async (
   req: Request,
@@ -759,6 +761,36 @@ export const getForm = async (
   }
 };
 
+
+const sendThankYouWhatsApp = async (mobile: string) => {
+  try {
+    const response = await axios.post(
+      "https://console.authkey.io/restapi/requestjson.php",
+      {
+        country_code: "91",
+        mobile,
+        wid: process.env.AUTHKEY_WHATSAPP_TEMPLATE_ID,
+        type: "text",
+      },
+      {
+        headers: {
+          Authorization: `Basic ${process.env.AUTHKEY_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return response.data;
+  } catch (error: any) {
+    console.error(
+      "WhatsApp Error:",
+      error.response?.data || error.message
+    );
+
+    throw error;
+  }
+};
+
 export const SubmitedForm = async (
   req: Request,
   res: Response,
@@ -796,6 +828,17 @@ export const SubmitedForm = async (
         submissionData: JSON.stringify(submissionData),
       });
     }
+
+
+const guestNumber = Object.entries(submissionData).find(
+  ([key]) => key.toLowerCase().includes("guest number")
+)?.[1];
+    
+ if (guestNumber) {
+  await sendThankYouWhatsApp(String(guestNumber));
+}
+
+    
 
     formPage.submitCount++;
 
