@@ -779,6 +779,7 @@ const sendThankYouWhatsApp = async (mobile: string) => {
         },
       }
     );
+    console.log(response.data)
 
     return response.data;
   } catch (error: any) {
@@ -829,11 +830,12 @@ export const SubmitedForm = async (
       });
     }
 
-
+console.log(submissionData)
 const guestNumber = Object.entries(submissionData).find(
   ([key]) => key.toLowerCase().includes("guest number")
 )?.[1];
-    
+    console.log(guestNumber)
+
  if (guestNumber) {
   await sendThankYouWhatsApp(String(guestNumber));
 }
