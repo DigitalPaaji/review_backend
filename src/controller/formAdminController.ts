@@ -764,24 +764,33 @@ export const getForm = async (
 
 const sendThankYouWhatsApp = async (mobile: string) => {
   try {
-    const response = await axios.post(
-      "https://console.authkey.io/restapi/requestjson.php",
-      {
-        country_code: "91",
-        mobile,
-        wid: process.env.AUTHKEY_WHATSAPP_TEMPLATE_ID,
-        type: "text",
-      },
-      {
-        headers: {
-          Authorization: `Basic ${process.env.AUTHKEY_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
-    console.log(response.data)
+    const response = await fetch(
+  "https://console.authkey.io/restapi/requestjson.php",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${process.env.AUTHKEY_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      country_code: "91",
+      mobile,
+      wid: process.env.AUTHKEY_WHATSAPP_TEMPLATE_ID,
+      type: "text",
+    }),
+  }
+);
 
-    return response.data;
+const data = await response.json();
+
+console.log("Authkey Status:", response.status);
+console.log("Authkey Response:", data);
+
+if (!response.ok) {
+  throw new Error(JSON.stringify(data));
+}
+
+return data;
   } catch (error: any) {
     console.error(
       "WhatsApp Error:",
@@ -830,11 +839,9 @@ export const SubmitedForm = async (
       });
     }
 
-console.log(submissionData)
 const guestNumber = Object.entries(submissionData).find(
   ([key]) => key.toLowerCase().includes("guest number")
 )?.[1];
-    console.log(guestNumber)
 
  if (guestNumber) {
   await sendThankYouWhatsApp(String(guestNumber));
