@@ -15,6 +15,8 @@ import FormPackage from "../models/packageForm";
 import { Admin } from "openai/resources";
 import axios from "axios";
 import "dotenv/config";
+import { sendAutoMesageWhatsapp } from "../helper/whatsapp/whatsappClient";
+
 
 export const SendOtpFormAdmin = async (
   req: Request,
@@ -799,7 +801,13 @@ return data;
 
     throw error;
   }
+
 };
+
+
+
+
+
 
 export const SubmitedForm = async (
   req: Request,
@@ -843,7 +851,10 @@ export const SubmitedForm = async (
 
     if(formPage.whatsappval.wid_id && formPage.whatsappval.sendKey){
       if(submissionData[formPage.whatsappval.sendKey]){
-        await sendThankYouWhatsApp(submissionData[formPage.whatsappval.sendKey], formPage.whatsappval.wid_id )
+        // await sendThankYouWhatsApp(submissionData[formPage.whatsappval.sendKey], formPage.whatsappval.wid_id )
+   const message=formPage.whatsappval.wid_id
+ 
+        await sendAutoMesageWhatsapp(submissionData[formPage.whatsappval.sendKey] as string ,message)
       }
     }
 

@@ -1,6 +1,7 @@
 import express from "express";
 import { verifyAdmin } from "../middleware/VerifyAgencyAdmin";
 import { CreateLeadRate, createPackage, deleteClient, deleteFormUser, deleteLeadRate, DeletePackage, deleteReview, getAdminUser, getAllClient, getAllForm, getAllFormUser, getAllLeadRate, getAllpackage, getAllUser, getReviews, loginAdminUser, toggleClient, upDateLeadRate, updatePackage, updatePackageStatus, updateWhatsapp, updatFormUser } from "../controller/crmController";
+import {  connectWhatsAppController, disconnectWhatsAppController, getStatusQr } from "../controller/WhatsappController";
 
 const routes = express.Router()
 
@@ -39,6 +40,12 @@ routes.get("/form-leadrate/get",verifyAdmin,getAllLeadRate)
 routes.put("/form-leadrate/update/:id",verifyAdmin,upDateLeadRate)
 routes.delete("/form-leadrate/delete/:id",verifyAdmin,deleteLeadRate)
 
+//// whatsappp   
+routes.post("/whatsapp/connect",verifyAdmin,connectWhatsAppController)
+routes.post("/whatsapp/disconnect",verifyAdmin,disconnectWhatsAppController)
+
+// routes.get("/whatsapp/qr",verifyAdmin,getQrForConnect)
+routes.get("/whatsapp/status",verifyAdmin,getStatusQr)
 
 
 export default routes
