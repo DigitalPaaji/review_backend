@@ -7,6 +7,7 @@ import JWT from "jsonwebtoken"
 import redisClient from "../helper/redisServer";
 import FormPackage from "../models/packageForm";
 import LeadRate from "../models/FormLeadRate";
+import FormPage from "../models/formPageSchema";
 
 
 export const getAllClient = async(req:Request,res:Response,next:NextFunction)=>{
@@ -388,6 +389,37 @@ return res.status(200).json({success:true,client})
 
 }
 
+
+export const getAllForm = async(req:Request,res:Response,next:NextFunction)=>{
+try {
+const FormUserID= req.params.id;
+
+const allForms = await FormPage.find({createdBy:FormUserID}).select("title logo status submitCount whatsappval")
+  
+return res.status(200).json({success:true,allForms})
+
+} catch (error) {
+  next(error)
+}
+}
+
+export const updateWhatsapp= async(req:Request,res:Response,next:NextFunction)=>{
+  try {
+    const  formId = req.params.id;
+  const {whatsappval}= req.body;
+
+  const formFind = await FormPage.findById(formId);
+
+  if(!formFind){return res.status(401).json({success:false,message:"Form Not Found"})}
+  formFind.whatsappval =whatsappval
+  await formFind.save()
+
+return res.status(200).json({success:true,message:"Updated"})
+
+  } catch (error) {
+    next(error)
+  }
+}
 
 const SEND_LEAD_OPTIONS = ['null', 'email', 'whatsapp', 'SMS']
 const STATUS_OPTIONS = ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED']

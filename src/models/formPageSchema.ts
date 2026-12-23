@@ -1,5 +1,9 @@
-import { model, Schema } from "mongoose";
+import mongoose, { model, Schema } from "mongoose";
 import { reviewDB } from "../helper/database";
+
+
+
+
 
 const formFieldSchema = new Schema(
   {
@@ -124,13 +128,21 @@ const FormPageSchema= new Schema({
       default:"null",
     },  
     createdBy: {
-      type: Schema.Types.ObjectId,
+      type: mongoose.Types.ObjectId,
       ref: "FormAdmin",
     },
     submitCount:{
       type:Number,
       default:0
-    }
+    },
+    whatsappval:{
+      wid_id:{type:String,default:null},
+      sendKey:{type:String,default:null}
+    },
+
+
+
+
 },{
     timestamps: true,
   })

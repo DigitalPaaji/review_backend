@@ -762,7 +762,7 @@ export const getForm = async (
 };
 
 
-const sendThankYouWhatsApp = async (mobile: string) => {
+const sendThankYouWhatsApp = async (mobile: string,AUTHKEY_WHATSAPP_TEMPLATE_ID:string) => {
   try {
     const response = await fetch(
   "https://console.authkey.io/restapi/requestjson.php",
@@ -775,7 +775,7 @@ const sendThankYouWhatsApp = async (mobile: string) => {
     body: JSON.stringify({
       country_code: "91",
       mobile,
-      wid: process.env.AUTHKEY_WHATSAPP_TEMPLATE_ID,
+      wid: AUTHKEY_WHATSAPP_TEMPLATE_ID,
       type: "text",
     }),
   }
@@ -839,13 +839,21 @@ export const SubmitedForm = async (
       });
     }
 
-const guestNumber = Object.entries(submissionData).find(
-  ([key]) => key.toLowerCase().includes("guest number")
-)?.[1];
 
- if (guestNumber) {
-  await sendThankYouWhatsApp(String(guestNumber));
-}
+
+    if(formPage.whatsappval.wid_id && formPage.whatsappval.sendKey){
+      if(submissionData[formPage.whatsappval.sendKey]){
+        await sendThankYouWhatsApp(submissionData[formPage.whatsappval.sendKey], formPage.whatsappval.wid_id )
+      }
+    }
+
+// const guestNumber = Object.entries(submissionData).find(
+//   ([key]) => key.toLowerCase().includes("guest number")
+// )?.[1];
+
+//  if (guestNumber) {
+//   await sendThankYouWhatsApp(String(guestNumber));
+// }
 
     
 

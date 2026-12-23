@@ -1,6 +1,6 @@
 import express from "express";
 import { verifyAdmin } from "../middleware/VerifyAgencyAdmin";
-import { CreateLeadRate, createPackage, deleteClient, deleteFormUser, deleteLeadRate, DeletePackage, deleteReview, getAdminUser, getAllClient, getAllFormUser, getAllLeadRate, getAllpackage, getAllUser, getReviews, loginAdminUser, toggleClient, upDateLeadRate, updatePackage, updatePackageStatus, updatFormUser } from "../controller/crmController";
+import { CreateLeadRate, createPackage, deleteClient, deleteFormUser, deleteLeadRate, DeletePackage, deleteReview, getAdminUser, getAllClient, getAllForm, getAllFormUser, getAllLeadRate, getAllpackage, getAllUser, getReviews, loginAdminUser, toggleClient, upDateLeadRate, updatePackage, updatePackageStatus, updateWhatsapp, updatFormUser } from "../controller/crmController";
 
 const routes = express.Router()
 
@@ -22,6 +22,12 @@ routes.get("/form-user/get",verifyAdmin,getAllFormUser)
 routes.delete("/form-user/delete/:id",verifyAdmin,deleteFormUser)
 routes.get("/form-user/get/:id",verifyAdmin,loginAdminUser)
 routes.get("/form-user/getsingle/:id",verifyAdmin,getAdminUser)
+routes.get("/form-user/all/:id",verifyAdmin,getAllForm)
+routes.put("/form-user/whatsapp/:id",verifyAdmin,updateWhatsapp)
+
+
+
+
 routes.put("/form-user/update/:id",verifyAdmin,updatFormUser)
 routes.post("/form-package/create",verifyAdmin,createPackage)
 routes.get("/form-package/get",verifyAdmin,getAllpackage)

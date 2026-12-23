@@ -259,11 +259,11 @@ export const loginClient = async (
 
 
     res.cookie("client_token", token, {
-       httpOnly: true,
-  secure: true,
-  sameSite: "none",
-  path: "/",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly: true,
+       secure: true,
+      sameSite: "none",
+      path: "/",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     return res.status(200).json({
