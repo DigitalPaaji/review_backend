@@ -10,6 +10,7 @@ let qrCode: string | null = null;
 let connectedNumber: string | null = null;
 let isReady = false;
 let isInitializing = false;
+let lastError: string | null = null;
 let closing: Promise<void> = Promise.resolve();
 let retryTimer: NodeJS.Timeout | undefined;
 
@@ -47,6 +48,7 @@ export const connectWhatsApp = () => {
 
   clearTimeout(retryTimer);
   isInitializing = true;
+  lastError = null;
   void startClient();
 
   return { status: "connecting" };
@@ -62,7 +64,14 @@ const startClient = async () => {
     authStrategy: new LocalAuth({ clientId: "main-sender" }),
     puppeteer: {
       headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      // Set this only if the server uses its own installed Chrome
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
+      args: [
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-dev-shm-usage", // small /dev/shm in Docker and VPS
+        "--disable-gpu",
+      ],
     },
   });
   client = instance;
@@ -96,6 +105,7 @@ const startClient = async () => {
     if (client !== instance) return;
 
     console.error("WhatsApp authentication failed:", error);
+    lastError = `Authentication failed: ${error}`;
     void closeClient();
     await saveStatus({ connected: false });
   });
@@ -119,6 +129,7 @@ const startClient = async () => {
     if (client !== instance) return;
 
     console.error("WhatsApp failed to start:", error);
+    lastError = error instanceof Error ? error.message : String(error);
     void closeClient();
   }
 };
@@ -146,6 +157,7 @@ export const getWhatsAppStatus = () => ({
         : "disconnected",
   number: connectedNumber,
   qr: qrCode,
+  error: lastError,
 });
 
 const normalizeNumber = (value: string) => {

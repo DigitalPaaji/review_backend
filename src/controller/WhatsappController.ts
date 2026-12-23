@@ -42,7 +42,7 @@ export const disconnectWhatsAppController= async(req:Request,res:Response,next:N
 export const getStatusQr = async(req:Request,res:Response,next:NextFunction)=>{
     try {
          const status = await getWhatsAppStatus();
-         
+            
          return res.status(200).json({  success: true,
           ...status,})
     } catch (error) {
