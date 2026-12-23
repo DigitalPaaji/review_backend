@@ -743,6 +743,40 @@ export const getFormLeads = async (
   }
 };
 
+
+
+
+export const deleteLead = async( req: Request,res: Response,next: NextFunction,)=>{
+try {
+  const leadId = req.params.id;
+const user = req.form as any;
+  const lead = await FormdataLeads.findOne({_id:leadId,userId:user._id})
+  if(!lead){
+    return res.status(401).json({success:false,message:"Lead not found"})
+  }
+  const formAd= await  FormPage.findById(lead.formId)
+  if(!formAd){
+    
+    return res.status(401).json({success:false,message:"Lead not found"})
+  }
+if(formAd.submitCount){
+
+  formAd.submitCount--
+  await formAd.save()
+}
+   await lead.deleteOne()
+
+return res.status(200).json({success:true,message:"Lead Deleted"})
+
+} catch (error) {
+  next(error)
+}
+}
+
+
+
+
+
 export const getForm = async (
   req: Request,
   res: Response,
