@@ -869,6 +869,10 @@ export const SubmitedForm = async (
       ipAddress,
     });
 
+
+   
+     console.log(email)
+
     if (email) {
       await emailQueue.add("send-email", {
         to: email as string,

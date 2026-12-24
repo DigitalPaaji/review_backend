@@ -129,22 +129,29 @@ html: `
             </td>
           </tr>
 
-          <!-- Footer -->
-          <tr>
-            <td align="center"
-              style="background:#f8fafc;padding:25px 20px;border-top:1px solid #e2e8f0;">
+      
+        <tr>
+  <td
+    align="center"
+    style="background:#f8fafc;padding:25px 20px;border-top:1px solid #e2e8f0;"
+  >
+    <p style="margin:0 0 10px;color:#334155;font-size:14px;font-weight:bold;">
+      Thank you for choosing us!
+    </p>
 
-              <p style="margin:0 0 8px;color:#334155;font-size:14px;font-weight:bold;">
-                Thank you for choosing us!
-              </p>
-
-              <p style="margin:0;color:#94a3b8;font-size:12px;line-height:1.7;">
-                <a href="https://digitalpaaji.com  >Digital Paaji</a> .<br/>
-                © ${new Date().getFullYear()} All rights reserved.
-              </p>
-
-            </td>
-          </tr>
+    <p style="margin:0;color:#94a3b8;font-size:12px;line-height:1.7;">
+      <a
+        href="https://digitalpaaji.com"
+        target="_blank"
+        style="color:#4f46e5;text-decoration:none;font-weight:bold;"
+      >
+        Digital Paaji
+      </a>
+      <br />
+      © ${new Date().getFullYear()} All rights reserved.
+    </p>
+  </td>
+</tr>
 
         </table>
 
@@ -289,13 +296,7 @@ export const sendToClient = async(to:string,submissionData:string)=>{
                 </td>
               </tr>
 
-              <tr>
-                <td align="center" style="background:#f8fafc;padding:22px;border-top:1px solid #e2e8f0;">
-                  <p style="margin:0;color:#94a3b8;font-size:12px;">
-                    <a href="https://digitalpaaji.com  >Digital Paaji</a> · © ${currentYear}
-                  </p>
-                </td>
-              </tr>
+    
 
             </table>
 
