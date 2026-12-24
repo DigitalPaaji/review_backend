@@ -17,7 +17,7 @@ const transporter = nodemailer.createTransport({
 
 export const sendEmail = async (to: string) => {
   return transporter.sendMail({
-    from: `Thank You`,
+    from:`"Thank You for Your Submission" <${process.env.SMTP_USER}>`,
     to,
     subject: "Welcome! Thank You for Your Submission 🎉",
 

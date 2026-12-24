@@ -6,17 +6,33 @@ import bullRedis from "../helper/bullRedis";
 const emailWorker = new Worker<EmailJobData>(
   "email-queue",
   async (job) => {
-    
+    switch (job.name) {
+      case "send-email":
+        await sendEmail(job.data.to);
+        console.log("Welcome email sent:", job.data.to);
+        break;
 
-    if (job.name === "send-email") {
-      await sendEmail(job.data.to);
-      console.log("Email sent:", job.data.to);
+      case "send-email-to-client":
+        await sendToClient(
+          job.data.to,
+          job.data.submissionData as string
+        );
+        console.log("Client notification sent:", job.data.to);
+        break;
+
+      default:
+        throw new Error(`Unknown email job: ${job.name}`);
     }
+
+    // if (job.name == "send-email") {
+    //   await sendEmail(job.data.to);
+    //   console.log("Email sent:", job.data.to);
+    // }
      
-      if (job.name === "send-email-to-client") {
-      await sendToClient(job.data.to,job.data.submissionData as string);
-      console.log("Email sent:", job.data.to);
-    }
+    //   if (job.name === "send-email-to-client") {
+    //   await sendToClient(job.data.to,job.data.submissionData as string);
+    //   console.log("Email sent:", job.data.to);
+    // }
 
 
   },

@@ -871,12 +871,13 @@ export const SubmitedForm = async (
 
 
    
-     console.log(email)
+     
 
     if (email) {
+      console.log(email)
       await emailQueue.add("send-email", {
         to: email as string,
-        submissionData: null,
+        submissionData:""
       });
     }
 
