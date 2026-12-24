@@ -880,14 +880,14 @@ export const SubmitedForm = async (
   });
 }
 
-if (formPage.leadEmail) {
-  await new Promise((resolve) => setTimeout(resolve, 100));
+// if (formPage.leadEmail) {
+//   await new Promise((resolve) => setTimeout(resolve, 100));
 
-  await emailQueue.add("send-email-to-client", {
-    to: formPage.leadEmail as string,
-    submissionData: JSON.stringify(submissionData),
-  });
-}
+//   await emailQueue.add("send-email-to-client", {
+//     to: formPage.leadEmail as string,
+//     submissionData: JSON.stringify(submissionData),
+//   });
+// }
 
 
      
