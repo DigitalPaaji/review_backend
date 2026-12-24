@@ -6,37 +6,29 @@ import bullRedis from "../helper/bullRedis";
 const emailWorker = new Worker<EmailJobData>(
   "email-queue",
   async (job) => {
-    console.log(job.name)
+    console.log("JOB STARTED:", {
+      id: job.id,
+      name: job.name,
+      to: job.data.to,
+    });
+
     switch (job.name) {
       case "send-email":
-        console.log("Welcome email sent:11", job.data.to);
         await sendEmail(job.data.to);
-        console.log("Welcome email sent:22", job.data.to);
+        console.log("USER EMAIL SENT:", job.data.to);
         break;
 
       case "send-email-to-client":
         await sendToClient(
           job.data.to,
-          job.data.submissionData as string
+          job.data.submissionData || ""
         );
-        console.log("Client notification sent:", job.data.to);
+        console.log("CLIENT EMAIL SENT:", job.data.to);
         break;
 
       default:
-        throw new Error(`Unknown email job: ${job.name}`);
+        throw new Error(`Unknown job: ${job.name}`);
     }
-
-    // if (job.name == "send-email") {
-    //   await sendEmail(job.data.to);
-    //   console.log("Email sent:", job.data.to);
-    // }
-     
-    //   if (job.name === "send-email-to-client") {
-    //   await sendToClient(job.data.to,job.data.submissionData as string);
-    //   console.log("Email sent:", job.data.to);
-    // }
-
-
   },
   {
     connection: bullRedis,
@@ -45,19 +37,18 @@ const emailWorker = new Worker<EmailJobData>(
 );
 
 emailWorker.on("ready", () => {
-  console.log("Email worker ready!");
+  console.log("EMAIL WORKER READY");
 });
 
 emailWorker.on("completed", (job) => {
-  console.log("Email job completed:", job.id);
+  console.log("JOB COMPLETED:", job.id, job.name);
 });
 
 emailWorker.on("failed", (job, error) => {
-  console.error("Email job failed:", job?.id, error);
+  console.error("JOB FAILED:", job?.id, job?.name);
+  console.error(error.stack || error);
 });
 
-emailWorker.on("error", (error) => {
-  console.error("Worker error:", error);
-});
+emailWorker.on("error", console.error);
 
 export default emailWorker;
