@@ -857,7 +857,7 @@ export const SubmitedForm = async (
 
     const email = Object.entries(submissionData).find(([key]) =>
       key.toLowerCase().includes("email"),
-    )?.[1] as string;
+    )?.[1];
 
        
 
@@ -873,27 +873,22 @@ export const SubmitedForm = async (
    
      
 
-   const emailJobs = [];
-
-if (email) {
-  emailJobs.push(
-    emailQueue.add("send-email", {
-      to: email,
-      submissionData: null,
-    })
-  );
+   if (email) {
+  await emailQueue.add("send-email", {
+    to: email as string,
+    submissionData: "",
+  });
 }
 
-if (formPage.leadEmail?.trim()) {
-  emailJobs.push(
-    emailQueue.add("send-email-to-client", {
-      to: formPage.leadEmail.trim(),
-      submissionData: JSON.stringify(submissionData),
-    })
-  );
+if (formPage.leadEmail) {
+  await new Promise((resolve) => setTimeout(resolve, 100));
+
+  await emailQueue.add("send-email-to-client", {
+    to: formPage.leadEmail as string,
+    submissionData: JSON.stringify(submissionData),
+  });
 }
 
-const results = await Promise.allSettled(emailJobs);
 
      
   //   if(formPage.whatsappval.wid_id && formPage.whatsappval.sendKey){
