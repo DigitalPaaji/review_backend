@@ -883,7 +883,7 @@ export const SubmitedForm = async (
 
     if (formPage.leadEmail) {
       
-       emailQueue.add("send-email-to-client", {
+     await   emailQueue.add("send-email-to-client", {
         to: formPage.leadEmail as string,
         submissionData: JSON.stringify(submissionData),
       });
