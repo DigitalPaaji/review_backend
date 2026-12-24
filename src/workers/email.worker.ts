@@ -6,10 +6,12 @@ import bullRedis from "../helper/bullRedis";
 const emailWorker = new Worker<EmailJobData>(
   "email-queue",
   async (job) => {
+    console.log(job.name)
     switch (job.name) {
       case "send-email":
+        console.log("Welcome email sent:11", job.data.to);
         await sendEmail(job.data.to);
-        console.log("Welcome email sent:", job.data.to);
+        console.log("Welcome email sent:22", job.data.to);
         break;
 
       case "send-email-to-client":
