@@ -859,6 +859,8 @@ export const SubmitedForm = async (
       key.toLowerCase().includes("email"),
     )?.[1];
 
+       
+
     await FormdataLeads.create({
       formId: formPage._id,
       userId: formPage.createdBy,
@@ -882,15 +884,15 @@ export const SubmitedForm = async (
     }
 
 
-
-    if(formPage.whatsappval.wid_id && formPage.whatsappval.sendKey){
-      if(submissionData[formPage.whatsappval.sendKey]){
-        // await sendThankYouWhatsApp(submissionData[formPage.whatsappval.sendKey], formPage.whatsappval.wid_id )
-   const message=formPage.whatsappval.wid_id
+     
+  //   if(formPage.whatsappval.wid_id && formPage.whatsappval.sendKey){
+  //     if(submissionData[formPage.whatsappval.sendKey]){
+  //       // await sendThankYouWhatsApp(submissionData[formPage.whatsappval.sendKey], formPage.whatsappval.wid_id )
+  //  const message=formPage.whatsappval.wid_id
  
-        await sendAutoMesageWhatsapp(submissionData[formPage.whatsappval.sendKey] as string ,message)
-      }
-    }
+  //       await sendAutoMesageWhatsapp(submissionData[formPage.whatsappval.sendKey] as string ,message)
+  //     }
+  //   }
 
 // const guestNumber = Object.entries(submissionData).find(
 //   ([key]) => key.toLowerCase().includes("guest number")
