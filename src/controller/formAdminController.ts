@@ -383,8 +383,7 @@ export const createForm = async (
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")}-${Date.now()}`;
 
-    console.log(formcolors);
-    console.log(consents);
+    
     const formCreateData = await FormPage.create({
       title: title.trim(),
       slug,
@@ -819,8 +818,7 @@ const sendThankYouWhatsApp = async (mobile: string,AUTHKEY_WHATSAPP_TEMPLATE_ID:
 
 const data = await response.json();
 
-console.log("Authkey Status:", response.status);
-console.log("Authkey Response:", data);
+
 
 if (!response.ok) {
   throw new Error(JSON.stringify(data));

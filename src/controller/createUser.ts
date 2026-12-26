@@ -22,49 +22,38 @@ export const createUser= async(req:Request,res:Response,next:NextFunction)=>{
 
 
  
-
-
-
-           let user = await User.findOne({ phonenumber });
-        if (!user) {
-          user = await User.create({
-          name,
-        email,
-        phonenumber,
-      });
-    }
 const review = await Review.create({
       text,
       rating,
 
       client: client._id,
-      user: user._id,
+    
     });
   
  client.reviews.push(review._id);
-    user.reviews.push(review._id);
+    
+
+ client.save()
+
+  
+
+    // const token = JWT.sign(
+    //   { id: user._id },
+    //   process.env.JWT_SECRET!,
+    //   { expiresIn: "90d" }
+    // );
 
 
-           await Promise.all([
-      client.save(),
-      user.save(),
-    ]);
+    // res.cookie("review_user", token, {
+    //   httpOnly: true,
+    //   secure: process.env.NODE_ENV === "production",
+    //   sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    //   maxAge: 90 * 24 * 60 * 60 * 1000,
+    //   path: "/",
+    // });
 
 
-    const token = JWT.sign(
-      { id: user._id },
-      process.env.JWT_SECRET!,
-      { expiresIn: "90d" }
-    );
 
-
-    res.cookie("review_user", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      maxAge: 90 * 24 * 60 * 60 * 1000,
-      path: "/",
-    });
  return res.status(201).json({success:true,message:"Add Data"})
 
     } catch (error) {

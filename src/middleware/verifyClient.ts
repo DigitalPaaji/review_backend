@@ -10,7 +10,7 @@ try {
 
     
    const decode = await JWT.verify(token,process.env.JWT_SECRET!) as any
-    console.log(decode,"decode")
+   
   if(!decode || !decode?.id){
     throw new Error("Token not Found")
   }

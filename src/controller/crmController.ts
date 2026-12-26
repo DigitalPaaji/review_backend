@@ -69,10 +69,7 @@ export const getReviews = async(req:Request,res:Response,next:NextFunction)=>{
          const ClientId = req.params.id;
          const client = await Client.findById(ClientId).populate({
   path: "reviews",
-  populate: {
-    path: "user",
-    select: "name email phonenumber", 
-  },
+
 });
 
     if(!client){
@@ -122,13 +119,10 @@ export const deleteReview = async (
     return res.status(401).json({success:false,message:"Review not found"})
    }
 
-   const [client ,user ] =  await Promise.all([
-         Client.findById(review.client),
-         User.findById(review.user)
-])
+   const client =  await  Client.findById(review.client)
 
 
- if (!client || !user) {
+ if (!client) {
       return res.status(404).json({
         success: false,
         message: "Client or User not found",
@@ -139,13 +133,11 @@ client.reviews = client.reviews.filter(
   (id) => id.toString() !== review._id.toString()
 );
 
-user.reviews = user.reviews.filter(
-  (id) => id.toString() !== review._id.toString()
-);
 
-  await Promise.all([
-      client.save(),
-      user.save(),
+
+await Promise.all([
+    client.save(),
+     
       Review.findByIdAndDelete(review._id),
     ]);
 

@@ -287,14 +287,13 @@ if (
 export const addReview = async(req:Request,res:Response,next:NextFunction)=>{
     try {
         const clientId = req.params.id;
-        const {rating=5,text="",userId} = req.body
+        const {rating=5,text=""} = req.body
+        const client = await Client.findById(clientId)
          
      
         
-            const [client, user] = await Promise.all([
-      Client.findById(clientId),
-      User.findById(userId),
-    ]);
+      // User.findById(userId),
+
 
     if (!client) {
       return res.status(404).json({
@@ -303,24 +302,24 @@ export const addReview = async(req:Request,res:Response,next:NextFunction)=>{
       });
     }
 
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
+    // if (!user) {
+    //   return res.status(404).json({
+    //     success: false,
+    //     message: "User not found",
+    //   });
+    // }
 
-        const fullReview = {text,rating,client:new mongoose.Types.ObjectId(clientId as string),user:user._id}
+        const fullReview = {text,rating,client:new mongoose.Types.ObjectId(clientId as string)}
     
             const reviewCreat =   await Review.create(fullReview)
 
+            client.reviews.push(reviewCreat._id)
+            client.save()
 
-         client.reviews.push(reviewCreat._id)
-         user.reviews.push(reviewCreat._id)
-          await Promise.all([
-      client.save(),
-      user.save(),
-    ]);
+        //  user.reviews.push(reviewCreat._id)
+    //       await Promise.all([
+    //   // user.save(),
+    // ]);
 
 
    return res.status(200).json({success:true})
@@ -349,10 +348,10 @@ export const getMyReviews = async(req:Request,res:Response,next:NextFunction)=>{
 
 const client = await Client.findById(user?._id).populate({
   path: "reviews",
-  populate: {
-    path: "user",
-    select: "name email phonenumber", // Optional: select only necessary fields
-  },
+  // populate: {
+  //   path: "user",
+  //   select: "name email phonenumber", // Optional: select only necessary fields
+  // },
 });
 
        if(!client){return res.status(502).json({success: false,message:"client not found"})}

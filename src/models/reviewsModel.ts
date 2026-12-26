@@ -5,7 +5,7 @@ export interface IReview extends Document{
     rating: number;
      text: string;
      client:mongoose.Types.ObjectId;
-     user:mongoose.Types.ObjectId;
+    //  user:mongoose.Types.ObjectId;
  createdAt: Date;
   updatedAt: Date;
 }
@@ -20,10 +20,10 @@ const reviewsSchema = new Schema<IReview>({
           type:String
         },
       
-        user:{
-        type: mongoose.Schema.Types.ObjectId,
-        ref:"User"
-        },
+        // user:{
+        // type: mongoose.Schema.Types.ObjectId,
+        // ref:"User"
+        // },
         client:{
                 type: mongoose.Schema.Types.ObjectId,
                 ref:"Client"

@@ -6,7 +6,7 @@ const DEFAULT_COUNTRY_CODE = process.env.DEFAULT_COUNTRY_CODE ?? "91";
 const RECONNECT_DELAY_MS = 5000;
 
 let client: Client | null = null;
-let qrCode: string | null = null;
+let qrCode: string | null = null; 
 let connectedNumber: string | null = null;
 let isReady = false;
 let isInitializing = false;
@@ -41,7 +41,8 @@ const closeClient = (logout = false) => {
   return closing;
 };
 
-// Does not wait for the QR scan: the frontend polls the status
+
+
 export const connectWhatsApp = () => {
   if (isReady) return { status: "connected", number: connectedNumber };
   if (isInitializing) return { status: "connecting" };
